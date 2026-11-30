@@ -31,7 +31,7 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.30.2",
     "shpjs": "^5.0.2",
-    "socket.io": "^4.8.3",
+    "socket.io": "^4.8.4",
     "strapi-plugin-config-sync": "^3.1.2",
     "styled-components": "^6.1.19",
     "uuid": "^14.0.3"

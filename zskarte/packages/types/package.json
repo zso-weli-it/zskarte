@@ -14,7 +14,7 @@
   "license": "MIT",
   "description": "",
   "dependencies": {
-    "ol": "^10.7.0",
+    "ol": "^10.11.0",
     "typescript": "~6.0.3"
   }
 }

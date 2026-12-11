@@ -83,10 +83,7 @@ elif [ "$CMD" = "update" ]; then
 
     git pull
 
-    docker compose $ZSK_FILES down
-    docker compose $ROOT_FILES down
-
-    echo "Containers stopped."
+    # no "down" first: start builds the new images while the old containers keep running, then replaces them
     ./zskarte.sh start "$2"
 
     echo "Update complete. Run './zskarte.sh init' only when the map or search data must be refreshed."

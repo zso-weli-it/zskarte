@@ -671,7 +671,7 @@ pdfjs-dist kommt über `@pdfme/converter` 6.0.6 (Override in `zskarte/package.js
 Erledigt im Audit-3-Lauf (Commits ab `ca600bf`): A3 (Proxy-Route), A5 (Journal-Nummer), A8 (Socket-Origin), A9 (Log-Kodierung), A10 (Fehlversuche-Zähler), A11 (Build-Werte), dazu Kurzcodes nur einmal einlösbar, Gesamtgrenze für Fehlversuche, 999999 als Kurzcode, Suche ohne Platzhalter.
 
 Offen:
-- A1 Share-Login-Ratenbegrenzung hinter Traefik (`proxy: true`).
+- A1 ist seit 2026-12-12 behoben: `server.proxy.koa` ist hinter Traefik per `ZSK_TRUST_PROXY` an, und die Sperre zählt nur falsche Kurzcodes. Dazu dürfen Freigaben ohne Schreibrecht nur noch lesen (403 bei Schreibzugriff).
 - A4 XSS über Adress-Token im Editor (`address-token.blot.ts`).
 - A7 `zskarte.sh` bricht bei leerer Pflicht-Variable mit `ZSK_TRAEFIK=true` nicht ab.
 

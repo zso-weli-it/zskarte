@@ -20,6 +20,9 @@ services:
   server-zskarte:
     networks: [zskarte, proxy]
     ports: !reset []
+    # the client address for the wrong-code limit comes from Traefik's X-Forwarded-For header
+    environment:
+      - ZSK_TRUST_PROXY=true
     labels:
       - traefik.enable=true
       - traefik.docker.network=${ZSK_TRAEFIK_NETWORK}

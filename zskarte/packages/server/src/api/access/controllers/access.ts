@@ -52,7 +52,9 @@ export default factories.createCoreController('api::access.access', ({ strapi })
     if (!accessToken) return ctx.badRequest('No access token provided');
     // only plain strings: an object like {"$ne": ""} would match any row in the filter below
     if (typeof accessToken !== 'string') return ctx.badRequest('Invalid access token');
-    if (failedTokenLimiter.isBlocked(ctx.ip)) {
+    // only 6 digit codes can be guessed; wrong long links must not block the logins of others
+    const isShortCode = accessToken.length < 32;
+    if (isShortCode && failedTokenLimiter.isBlocked(ctx.ip)) {
       ctx.status = 429;
       return { error: { status: 429, message: 'Too many wrong codes, try again in a minute' } };
     }
@@ -70,7 +72,7 @@ export default factories.createCoreController('api::access.access', ({ strapi })
     const access = _.first(accesses);
 
     if (!access) {
-      failedTokenLimiter.recordFailure(ctx.ip);
+      if (isShortCode) failedTokenLimiter.recordFailure(ctx.ip);
       return ctx.unauthorized('Invalid access token');
     }
     if (!isShareAccessUsable(access)) return ctx.unauthorized('Access is not active anymore');
@@ -86,7 +88,6 @@ export default factories.createCoreController('api::access.access', ({ strapi })
     if (!accessUser) return ctx.unauthorized(`Couldn't find the default access user for type ${access.type}`);
 
     //short time access tokens are single use: claim them before a login token is issued
-    const isShortCode = accessToken.length < 32;
     if (isShortCode) {
       const claimed = await claimShortCode(
         (params) => strapi.db.query('api::access.access').deleteMany(params),

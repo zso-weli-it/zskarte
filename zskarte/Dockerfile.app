@@ -33,7 +33,7 @@ RUN npm run lint:app
 # npm build
 RUN NODE_ENV=production npm run build:app && rm -rf /app/packages/app/src
 
-FROM nginx:1.29.3-alpine
+FROM nginx:1.31.11-alpine
 
 
 # EOF with single quotes to suppress $-expansion

@@ -1,6 +1,6 @@
 # Security-Verbesserungen: Vorher/Nachher
 
-Stand: 2026-11-27 (Nachtrag: Strapi 5.64.0 und Code-Audit, siehe unten). Frühere Stände: 2026-11-23 (Upgrade-Lauf). Befunde pip-audit ohne Duplikate (je Dienst, Paket und Advisory). Vergleich: Commit `6947bc4` (Stand vor den Audit-Arbeiten) gegen HEAD `5e1c97f` (Stand 2026-11-23).
+Stand: 2026-12-11 (Nachtrag: Strapi 5.66.0, siehe unten). Frühere Nachträge: 2026-11-27 (Strapi 5.64.0 und Code-Audit). Frühere Stände: 2026-11-23 (Upgrade-Lauf). Befunde pip-audit ohne Duplikate (je Dienst, Paket und Advisory). Vergleich: Commit `6947bc4` (Stand vor den Audit-Arbeiten) gegen HEAD `5e1c97f` (Stand 2026-11-23).
 
 ## Zusammenfassung
 
@@ -33,6 +33,54 @@ Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`
 - Container-Images (Basis- und Laufzeit-Images, OS-Pakete darin): `postgres:18.1`, `postgis/postgis:18-3.6`, `dpage/pgadmin4:9`, `maptiler/tileserver-gl`, `alpine:latest`, `curlimages/curl`, Node- und Python-Images, die eigenen Images `zskarte-server-zskarte` und `offlinekarte-offlinekarte-search`. Hier sind alte CVEs aus OS-Paketen zu erwarten. Ein Image-Scan steht aus.
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
+
+## Nachtrag 2026-12-11: Strapi 5.66.0 und Upgrade-Lauf (Version 7.1.0)
+
+Stand: 2026-12-11. Vergleich: `c3423de` (Stand vor dem Lauf, Strapi 5.64.0) gegen HEAD (Strapi 5.66.0). Beide Seiten mit der Advisory-Datenbank vom 2026-12-11 gemessen (`npm audit --package-lock-only`). Die Zahlen sind wegen der neuen Datenbank nicht mit den Tabellen von 2026-11-27 vergleichbar, es sind seitdem Advisories dazugekommen.
+
+| Bereich | Vorher (`c3423de`) | Nachher (HEAD) |
+|---|---|---|
+| npm, Advisory-Paare critical / high / moderate / low | 1 / 39 / 24 / 4 | 1 / 37 / 23 / 4 |
+| npm, Advisory-Paare gesamt | 68 | 65 |
+| npm, betroffene Pakete gesamt | 56 | 55 |
+| pip, Container-Images | nicht neu gemessen | nicht neu gemessen |
+
+### Geändert im Lauf
+- Strapi (Core und `@strapi/plugin-users-permissions`) 5.64.0 → 5.66.0 auf Anweisung. Außerdem Angular 22.3.3, `@playwright/test` 1.66.0, `@turf/boolean-point-in-polygon` 7.5.1, `ol-mapbox-style` 13.11.0, `zone.js` 0.16.4, `immer` 11.2.14, `@types/lodash` 4.17.28. Die Basis-Images nutzen Node 26.15.0 und nginx 1.31.11.
+- `strapi-plugin-config-sync` und `strapi-provider-upload-azure-storage` blieben unverändert, laut Vorgabe.
+
+### Behobene Advisories (3 Paare)
+Behoben durch das Strapi-Update (neuere `dompurify`- und `minimatch`-Versionen im Lockfile). Es kamen keine neuen Advisories dazu.
+
+| Schwere | Paket | GHSA | Titel |
+|---|---|---|---|
+| high | dompurify | GHSA-hrxw-jjj6-2g2j | DOMPurify SAFE_FOR_TEMPLATES bypass: nested `<form>` makes a template expression reassemble when sanitized output is reparsed |
+| high | minimatch | GHSA-cf2h-pxjq-68xw | minimatch: Quadratic compile time for long wildcard patterns (regression in 11.0.0 `mergeRows`) |
+| moderate | dompurify | GHSA-qm7q-q8h9-jg8q | DOMPurify: SAFE_FOR_TEMPLATES bypass: template expressions reassemble when sanitized output is reparsed (nested `<form>` and orphaned end tags) |
+
+### Weiterhin offen (65 Paare in 19 Paketen)
+Die Befunde liegen nach unserer Einschätzung fast alle in Build- und Entwicklungswerkzeugen oder in Strapi-Abhängigkeiten. Das ist nicht je Paket geprüft.
+
+| Paket | Paare | Schwere | Betroffener Bereich |
+|---|---|---|---|
+| tar | 23 | high, moderate | `<8.0.0` |
+| adm-zip | 8 | high, moderate | `<=0.6.0` (direkte Abhängigkeit hat 0.6.1, die Quelle der betroffenen Kopie ist nicht geprüft) |
+| vite | 8 | high, moderate, low | `<=6.4.1` (Override auf 5.4.x für Strapi) |
+| cross-spawn | 6 | critical, high | `<6.0.7` |
+| react-router | 4 | high, moderate | `>=6.0.0 <7.18.0` (Strapi braucht Version 6) |
+| css-what | 3 | moderate | `>=3.0.0 <8.1.0` |
+| minimatch | 3 | moderate, low | `>=7.0.0 <11.0.1` |
+| glob | 2 | moderate | `>=13.0.5 <=14.0.5` |
+| je 1 Paar | 8 | siehe unten | `@hono/node-server` (moderate), `engine.io` (high), `esbuild` (low), `http-proxy-middleware` (high), `pdfjs-dist` (high), `quill` (low), `terser` (moderate), `unzipper` (high), `uuid` (moderate), `ws` (high), `zod` (high) |
+
+- **zod:** GHSA-mrhx-c7xc-m3w5 bleibt. Strapi 5.66.0 zieht über `koa-body` 6.0.1 und `koa-session` 7.0.2 weiter `zod` 3.25.76. Es gibt keinen Fix in Strapi, Lösung nur über ein späteres Update.
+- **pdfjs-dist:** bleibt wegen des `@pdfme/converter`-Overrides auf 6.0.6. Die neueste pdfme-Version 6.2.8 braucht `clawpdf`, das nicht in den Browser-Build passt.
+- **engine.io und ws:** `socket.io` steht auf 4.8.4. Ob eine neuere Version diese Befunde schließt, ist nicht geprüft.
+- **Nicht geprüft:** Bei `cross-spawn` (critical, Windows-Batch-Dateien), `tar`, `unzipper` und `http-proxy-middleware` habe ich nicht festgestellt, welche Pakete sie einziehen und ob der Produktionsbetrieb betroffen ist.
+
+### Prüfung
+- Server-Unit-Tests: 83 von 83 bestanden. Lint: nur Warnungen. Produktionsbuild von App und Server: erfolgreich.
+- Nicht geprüft: Docker-Builds, lokales Deployment mit Smoke-Test, Playwright-Tests (Docker war nicht gestartet) und die Container-Images.
 
 ## Nachtrag 2026-11-27: Strapi 5.64.0 und Code-Audit
 

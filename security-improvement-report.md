@@ -34,6 +34,16 @@ Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
 
+## Nachtrag 2026-12-12 (2): Overrides für adm-zip und unzipper
+
+Vergleich: Lockfile vor und nach den Overrides in `zskarte/package.json`, beide mit `npm audit --package-lock-only` gemessen. Advisory-Paare: 60 → 51 (high 33 → 27, moderate 23 → 20, low 4). Betroffene Pakete: 45 → 43. Neue Advisories kamen nicht dazu.
+
+- **`adm-zip` ^0.6.1:** zwingt auch die Kopie von `strapi-plugin-config-sync` (verlangt `^0.5.16`) auf 0.6.1. Behoben: 8 Paare (5 high, 3 moderate), darunter GHSA-xcpc-8h2w-3j85, GHSA-7q85-xj36-vmfc, GHSA-rcw4-f5rp-g42v, GHSA-j5f4-cc29-5x44, GHSA-8238-w5pm-2374, GHSA-c6fg-446q-cg94, GHSA-p634-w6r4-rjp2 und GHSA-vwc7-r8mq-g2x9. Das Plugin nutzt nur `addLocalFolder` und `toBuffer`, beides getestet.
+- **`unzipper` ^0.12.5:** zwingt die Kopie von `exceljs` (verlangt `^0.10.5`) auf 0.12.5. Behoben: GHSA-2756-j7rr-9464 (Zip Slip, high). Die Version 0.12 bringt keine Abhängigkeit von `fstream` mehr mit. `exceljs` schreibt und liest im Test eine XLSX-Datei. Die App nutzt `exceljs` nur im Browser.
+- **`tar` ^8.1.7: nicht übernommen.** Der Override würde 23 Paare schließen, bricht aber Strapi. `tar` 8 ist reines ESM, und `tar.Parser` ist kein Stream mehr. `@strapi/data-transfer` nutzt `new tar.Parser(...)` mit `.on(...)` für Import und Export, das schlägt dort fehl (im Test: `p.on is not a function`). Strapi pinnt `tar` auf 7.5.22. Die Befunde bleiben offen, bis Strapi `tar` 8 unterstützt.
+
+Prüfung: Server-Build, 83 von 83 Unit-Tests, lokales Deployment mit Docker neu gebaut (App, API, Suche antworten, Strapi-Admin 200). Nicht geprüft: Playwright (die Browser sind lokal nicht installiert), `strapi export` im Container (der Befehl kompiliert TypeScript neu, das Image enthält `src` nicht), Config-Sync-Export im Live-Betrieb.
+
 ## Nachtrag 2026-12-12: Lockfile-Updates innerhalb der Versionsbereiche
 
 Vergleich: Stand `e4357c3` gegen den Lockfile danach, beide mit `npm audit --package-lock-only` gemessen. Advisory-Paare: 65 → 60 (critical 1 → 0, high 37 → 33, moderate 23, low 4). Betroffene Pakete: 55 → 45.

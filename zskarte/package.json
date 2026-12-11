@@ -57,6 +57,8 @@
     "@strapi/strapi": {
       "vite": "^5.4.21"
     },
-    "@pdfme/converter": "6.0.6"
+    "@pdfme/converter": "6.0.6",
+    "adm-zip": "^0.6.1",
+    "unzipper": "^0.12.5"
   }
 }

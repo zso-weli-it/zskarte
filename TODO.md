@@ -13,7 +13,7 @@ Stand: 2026-11-23. Erledigte Punkte stehen nicht mehr hier, Details stehen in de
 ### npm-Deprecations ohne Strapi-Bezug
 - [ ] `fix-esm` / `@babel/plugin-proposal-export-namespace-from`: `fix-esm` wird für `superjson` gebraucht, das reines ESM ist. Lösung nur über anderes Serialisierungspaket oder ESM-Umbau des Servers.
 - [ ] `core-js@2.6.12` über `@pdfme` → `form-render` → `rc-color-picker` → `rc-trigger` 1.x → `babel-runtime` 6. Override auf core-js 3 scheitert (`core-js/library` fehlt in v3). Lösung nur über den PDF-Umbau.
-- [ ] `fstream@1.0.12`, `lodash.isequal@4.5.0`: über `exceljs` (neueste Version). Lösung nur über Austausch der Excel-Bibliothek (`journal.service.ts`, `listViewEntry.ts`).
+- [ ] `lodash.isequal@4.5.0`: über `exceljs` (neueste Version). `fstream` entfiel mit dem `unzipper`-Override (2026-12-12). Lösung nur über Austausch der Excel-Bibliothek (`journal.service.ts`, `listViewEntry.ts`).
 
 ### OpenLayers-Patch
 - [ ] Bei jedem Upgrade von `ol` (aktuell 10.11.0): `zskarte/patches/ol+10.11.0.patch` prüfen und neu erzeugen. Bricht der Build bei `patch-package` ab, passt der Patch nicht mehr.
@@ -56,6 +56,8 @@ Reihenfolge nach Wichtigkeit. Die Punkte 1 und 2 zuerst.
 - [ ] Nicht geprüft: Großteil der Angular-App (Offline-Sync, Import-Dialog, Texteditor, Kartenrenderer), `mapserv`, `searchserv-db-init`, `workers/`, Migrationen.
 
 ## Bewusst offen
+- `tar` 7.5.22 (23 Advisory-Paare): Strapi pinnt die Version. Ein Override auf `tar` 8 bricht `@strapi/data-transfer`, weil `tar.Parser` kein Stream mehr ist. Erst nach einem Strapi-Update prüfen.
+- Overrides `adm-zip` ^0.6.1 und `unzipper` ^0.12.5 in `zskarte/package.json` (seit 2026-12-12): Sie zwingen `strapi-plugin-config-sync` und `exceljs` auf neuere Versionen als deren Bereich. Beim Update dieser Pakete prüfen, ob die Overrides noch nötig sind.
 - Sicherheit, vom Betreiber akzeptiert: A2 (Beispiel-Secrets in der Server-`.env` bei `zskarte.sh start`) und A6 (Passwort-Fallback `supersecret123` für die Datenbank).
 - React, react-dom, react-router-dom und styled-components bleiben im Server: Strapi verlangt sie für den Admin (`strapi build` bricht ohne sie ab).
 - Strapi-Warnungen (`glob@7`, `@koa/router@12`, `node-abort-controller`, `rimraf`, `inflight`, `uuid@8`): Lösung über Strapi-Updates. Strapi 5.66.0 ist das aktuelle latest (seit 2026-12-11 eingesetzt).

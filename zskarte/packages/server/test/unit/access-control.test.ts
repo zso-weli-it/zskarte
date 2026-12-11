@@ -21,13 +21,18 @@ const fakeStrapi = (token: object | null, accesses: Record<string, object>) => (
 });
 
 /** A request that uses the middleware; forbidden() and unauthorized() record the status they set. */
-const runRequest = async (config: object, strapi: object, params: Record<string, string> = {}) => {
+const runRequest = async (
+  config: object,
+  strapi: object,
+  params: Record<string, string> = {},
+  { method = 'GET', handler = 'operation.findOne' } = {},
+) => {
   const ctx: any = {
     status: 200,
     params,
     query: {},
-    request: { url: '/api/x', ip: '1.2.3.4', headers: {}, body: {} },
-    state: { route: { handler: 'operation.findOne' }, user: undefined },
+    request: { url: '/api/x', method, ip: '1.2.3.4', headers: {}, body: {} },
+    state: { route: { handler }, user: undefined },
     forbidden() {
       this.status = 403;
       return 'forbidden';
@@ -42,7 +47,12 @@ const runRequest = async (config: object, strapi: object, params: Record<string,
   return { ctx, result };
 };
 
-const shareToken = (operationId: string, accessId: string) => ({ operationId, accessId, id: 7 });
+const shareToken = (operationId: string, accessId: string, permission = 'write') => ({
+  operationId,
+  accessId,
+  permission,
+  id: 7,
+});
 const activeLink = { 'link-1': { documentId: 'link-1', active: true, expiresOn: null } };
 const byIdOperation = { type: 'api::operation.operation', check: AccessControlTypes.BY_ID };
 
@@ -78,4 +88,36 @@ test('a request without any login is refused', async () => {
   const { ctx, result } = await runRequest(byIdOperation, strapi, { id: 'op-A' });
   assert.equal(result, 'unauthorized');
   assert.equal(ctx.status, 401);
+});
+
+test('a read-only share link cannot send map patches', async () => {
+  const strapi = fakeStrapi(shareToken('op-A', 'link-1', 'read'), activeLink);
+  const { ctx, result } = await runRequest(byIdOperation, strapi, {}, { method: 'POST', handler: 'operation.patch' });
+  assert.equal(result, 'forbidden');
+  assert.equal(ctx.status, 403);
+});
+
+test('a read-only share link can still read and send its own position', async () => {
+  const strapi = fakeStrapi(shareToken('op-A', 'link-1', 'read'), activeLink);
+  const read = await runRequest(byIdOperation, strapi, { id: 'op-A' });
+  assert.equal(read.result, 'next');
+  const location = await runRequest(
+    byIdOperation,
+    strapi,
+    { id: 'op-A' },
+    { method: 'POST', handler: 'operation.currentLocation' },
+  );
+  assert.equal(location.result, 'next');
+});
+
+test('a write share link can send map patches', async () => {
+  const strapi = fakeStrapi(shareToken('op-A', 'link-1', 'write'), activeLink);
+  const { result } = await runRequest(byIdOperation, strapi, { id: 'op-A' }, { method: 'POST', handler: 'operation.patch' });
+  assert.equal(result, 'next');
+});
+
+test('a share token without a permission is treated as read-only', async () => {
+  const strapi = fakeStrapi({ operationId: 'op-A', accessId: 'link-1', id: 7 }, activeLink);
+  const { result } = await runRequest(byIdOperation, strapi, { id: 'op-A' }, { method: 'POST', handler: 'journalEntry.create' });
+  assert.equal(result, 'forbidden');
 });

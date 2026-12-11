@@ -3,7 +3,7 @@
  */
 
 import { Core, UID } from '@strapi/strapi';
-import { AccessControlConfig, AccessControlTypes, OperationPhases } from '../definitions';
+import { AccessControlConfig, AccessControlTypes, AccessTypes, OperationPhases } from '../definitions';
 import { formatAccessViolation } from './format-access-violation';
 import { isShareLinkUsable } from '../api/access/lib/share-access';
 import type { HasOperationType, HasOrganizationType, AccessCheckableType } from '../definitions/TypeGuards';
@@ -15,6 +15,12 @@ import {
   isAccessCheckable,
   hasPublic,
 } from '../definitions/TypeGuards';
+
+const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+/** A share link without write permission may only read. Sending the own position is the one exception. */
+const isWriteBlockedForShare = (method: string, handler: string | undefined, permission: string | undefined) =>
+  permission !== AccessTypes.WRITE && !READ_METHODS.includes(method) && !handler?.endsWith('.currentLocation');
 
 export default <T extends UID.ContentType>(config: AccessControlConfig<T>, { strapi }: { strapi: Core.Strapi }) => {
   const logAccessViolation = (ctx, message: string, userOrganisationId, jwtOperationId) => {
@@ -390,9 +396,14 @@ export default <T extends UID.ContentType>(config: AccessControlConfig<T>, { str
       operationId: jwtOperationId,
       organizationId: jwtOrganizationId,
       accessId: jwtAccessId,
+      permission: jwtPermission,
     } = (await jwt.getToken(ctx)) ?? {};
     if (jwtOperationId && !(await isShareLinkUsable(strapi, jwtAccessId))) {
       return ctx.unauthorized('This share link is no longer active.');
+    }
+    if (jwtOperationId && isWriteBlockedForShare(ctx.request.method, ctx.state?.route?.handler, jwtPermission)) {
+      logAccessViolation(ctx, 'access not allowed, share link without write permission', userOrganisationId, jwtOperationId);
+      return ctx.forbidden('This action is forbidden.');
     }
     if (!userOrganisationId && !jwtOperationId) {
       if (hasPublic(config.type)) {

@@ -37,6 +37,7 @@ import { db } from '../db/db';
 import { debounceLeading } from '../helper/debounce';
 import { decodeJWT } from '../helper/jwt';
 import { coordinatesProjection, mercatorProjection } from '../helper/projections';
+import { mapInternalUrl } from '../helper/strapi-utils';
 import { MapLayerService } from '../map-layer/map-layer.service';
 import { OrganisationLayerSettingsComponent } from '../map-layer/organisation-layer-settings/organisation-layer-settings.component';
 import { WmsService } from '../map-layer/wms/wms.service';
@@ -613,7 +614,9 @@ export class SessionService {
 
     // update organization values
     newSession.jwt = jwt;
-    newSession.organizationLogo = meResult.organization?.logo?.url;
+    // the local upload provider returns a path without host, which would be loaded from the app server instead of the API
+    const logoUrl = meResult.organization?.logo?.url;
+    newSession.organizationLogo = logoUrl ? mapInternalUrl(logoUrl) : undefined;
     newSession.organization = meResult.organization;
 
     newSession.defaultLongitude = newSession.organization?.mapLongitude;

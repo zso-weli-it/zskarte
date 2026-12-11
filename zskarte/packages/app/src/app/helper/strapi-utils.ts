@@ -18,7 +18,7 @@ export type StrapiApiResponseList<T> = {
   };
 };
 
-const mapInternalUrl = (url: string) => {
+export const mapInternalUrl = (url: string) => {
   if (url.startsWith('http')) {
     return url;
   }

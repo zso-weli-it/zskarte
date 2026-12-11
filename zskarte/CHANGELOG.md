@@ -1,5 +1,12 @@
 # Changelog
 
+## 7.1.1
+- Sicherheit: Freigaben mit dem Typ "Lesen" können nichts mehr ändern. Karte, Journal und Archivieren sind für sie gesperrt. Die eigene Position senden sie weiterhin.
+- Sicherheit: Falsche lange Freigabe-Links sperren die Anmeldung mit Codes nicht mehr. Hinter Traefik zählt die Sperre pro Nutzer, nicht für alle zusammen.
+- Sicherheit: Abhängigkeiten aktualisiert (u. a. `cross-spawn`, `ws`, `adm-zip`, `unzipper`).
+- Update: `./zskarte.sh update` baut die neuen Images, bevor die laufenden Container ersetzt werden. Der Dienst steht nicht mehr während des Baus still.
+- Such-Dienst: Er braucht nur noch 15 statt 43 Python-Pakete.
+
 ## 7.1.0
 - Aktualisiert: Strapi 5.66.0, Angular 22.3.3 und weitere Bibliotheken (Playwright, OpenLayers-Stilpaket, immer, zone.js, Turf, styled-components).
 - Aktualisiert: Die Docker-Images nutzen Node 26.15.0 und nginx 1.31.11.

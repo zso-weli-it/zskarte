@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.0
+- Aktualisiert: Strapi 5.66.0, Angular 22.3.3 und weitere Bibliotheken (Playwright, OpenLayers-Stilpaket, immer, zone.js, Turf, styled-components).
+- Aktualisiert: Die Docker-Images nutzen Node 26.15.0 und nginx 1.31.11.
+
 ## 7.0.9
 - Sicherheit: Ein gelöschter Freigabe-Link funktioniert nicht mehr, auch nicht mit einem alten Login. Offene Verbindungen dazu werden getrennt. Wer vor dem Update über einen Freigabe-Link arbeitet, meldet sich einmal mit dem Freigabe-Code neu an.
 - Sicherheit: Freigaben mit dem Typ "all" werden nicht mehr angelegt, sie konnten nie genutzt werden.

@@ -1,6 +1,6 @@
 # Security-Verbesserungen: Vorher/Nachher
 
-Stand: 2026-12-11 (Nachtrag: Strapi 5.66.0, siehe unten). Frühere Nachträge: 2026-11-27 (Strapi 5.64.0 und Code-Audit). Frühere Stände: 2026-11-23 (Upgrade-Lauf). Befunde pip-audit ohne Duplikate (je Dienst, Paket und Advisory). Vergleich: Commit `6947bc4` (Stand vor den Audit-Arbeiten) gegen HEAD `5e1c97f` (Stand 2026-11-23).
+Stand: 2026-12-12 (Nachträge: Lockfile-Updates, Strapi 5.66.0, siehe unten). Frühere Nachträge: 2026-11-27 (Strapi 5.64.0 und Code-Audit). Frühere Stände: 2026-11-23 (Upgrade-Lauf). Befunde pip-audit ohne Duplikate (je Dienst, Paket und Advisory). Vergleich: Commit `6947bc4` (Stand vor den Audit-Arbeiten) gegen HEAD `5e1c97f` (Stand 2026-11-23).
 
 ## Zusammenfassung
 
@@ -33,6 +33,24 @@ Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`
 - Container-Images (Basis- und Laufzeit-Images, OS-Pakete darin): `postgres:18.1`, `postgis/postgis:18-3.6`, `dpage/pgadmin4:9`, `maptiler/tileserver-gl`, `alpine:latest`, `curlimages/curl`, Node- und Python-Images, die eigenen Images `zskarte-server-zskarte` und `offlinekarte-offlinekarte-search`. Hier sind alte CVEs aus OS-Paketen zu erwarten. Ein Image-Scan steht aus.
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
+
+## Nachtrag 2026-12-12: Lockfile-Updates innerhalb der Versionsbereiche
+
+Vergleich: Stand `e4357c3` gegen den Lockfile danach, beide mit `npm audit --package-lock-only` gemessen. Advisory-Paare: 65 → 60 (critical 1 → 0, high 37 → 33, moderate 23, low 4). Betroffene Pakete: 55 → 45.
+
+Geändert mit `npm update ... --package-lock-only` (nur Lockfile, keine `package.json`): `cross-spawn` 6.0.10 und 7.1.2, `engine.io` 6.6.13, `engine.io-client` 6.6.9, `socket.io-adapter` 2.5.9, `ws` 8.23.2, `terser` 5.51.4.
+
+| Schwere | Paket | GHSA | Titel |
+|---|---|---|---|
+| critical | cross-spawn | GHSA-ghv9-86vm-4v8m | cross-spawn: Command injection on Windows when spawning batch files |
+| high | cross-spawn | GHSA-m6qr-m48x-3xhh | cross-spawn: Argument injection on Windows via backslashes before a double quote |
+| high | cross-spawn | GHSA-w3gc-668g-rf8f | cross-spawn: Command injection on Windows when the command is not a plain program name or path |
+| high | engine.io | GHSA-c8pq-854x-25q2 | Socket.IO: Engine.IO DoS via memory exhaustion |
+| high | ws | GHSA-37g9-w4hg-h9qr | ws: Memory exhaustion DoS via unbounded automatic pong responses |
+
+Weiterhin offen, weil das Elternpaket die Version festlegt: `tar` 7.5.22 (über `@strapi/cloud-cli` und `@strapi/data-transfer`, Fix nur in 8.x), `adm-zip` 0.5.18 (über `strapi-plugin-config-sync`, bleibt laut Vorgabe), `unzipper` 0.10.14 (über `exceljs`), `uuid` 8.3.2 (über `exceljs`), `http-proxy-middleware` 4.2.1 (über `webpack-dev-server` im Strapi-Admin-Build), `css-what` 6.2.2 (über Strapi), `zod` (siehe oben). Overrides auf neue Hauptversionen habe ich nicht getestet.
+
+Prüfung: Server-Build, 83 von 83 Unit-Tests und Produktionsbuild der App erfolgreich. Nicht geprüft: Playwright, Docker, Live-Betrieb der Sockets mit `ws` 8.23.
 
 ## Nachtrag 2026-12-11: Strapi 5.66.0 und Upgrade-Lauf (Version 7.1.0)
 

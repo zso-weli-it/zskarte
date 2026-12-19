@@ -62,7 +62,8 @@ function prismjsGlobalPlugin(): Plugin {
     transform(code, id) {
       const normalizedId = id.replace(/\\/g, '/');
 
-      if (normalizedId.includes('node_modules/prismjs/components/prism-')) {
+      // only the files themselves: vite 6 adds proxy modules like "prism-cpp.js?commonjs-es-import" with import statements, which must not be wrapped in a function
+      if (normalizedId.includes('node_modules/prismjs/components/prism-') && !normalizedId.includes('?')) {
         return {
           code: `(function(Prism) {
   if (!Prism) return;

@@ -19,8 +19,8 @@
   },
   "dependencies": {
     "@fast-csv/format": "^5.0.5",
-    "@strapi/plugin-users-permissions": "^5.66.0",
-    "@strapi/strapi": "^5.66.0",
+    "@strapi/plugin-users-permissions": "5.67.0",
+    "@strapi/strapi": "5.67.0",
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "adm-zip": "^0.6.1",
     "file-type": "^22.3.0",

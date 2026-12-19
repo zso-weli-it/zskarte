@@ -2,7 +2,7 @@ include:
   - ./searchserv/docker-compose.yml
 services:
   offlinekarte-tileserver:
-    image: maptiler/tileserver-gl
+    image: maptiler/tileserver-gl:v5.8.0
     container_name: offlinekarte-tileserver
     ports:
       - "8080:8080"

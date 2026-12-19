@@ -145,7 +145,7 @@ Postgres and pgAdmin read their initial values only when their data volume is em
 | Backend database | `postgres:18.7` (`zskarte/docker-compose.yml`) | PostgreSQL 18.7 |
 | Search database | `postgis/postgis:18-3.6` (`searchserv/docker-compose.yml`) | PostgreSQL 18.6, PostGIS 3.6.4 |
 | pgAdmin | `dpage/pgadmin4:9` | pgAdmin 9 |
-| Tile server | `maptiler/tileserver-gl` | not pinned |
+| Tile server | `maptiler/tileserver-gl:v5.8.0` (`docker-compose.yml`) | 5.8.0 |
 
 To check the versions of the running containers:
 

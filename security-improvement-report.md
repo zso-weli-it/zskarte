@@ -30,9 +30,29 @@ Die Lockfile-Abhängigkeiten sind deutlich sicherer geworden. Container-Images s
 Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`zskarte/package-lock.json`) und pip (`searchserv`, `searchserv-db-init`). Alte CVEs (2019–2023) fehlen deshalb, weil die betroffenen Versionen nicht mehr im Lockfile stehen. Das ist korrekt und kein Scan-Fehler.
 
 **Nicht geprüft:**
-- Container-Images (Basis- und Laufzeit-Images, OS-Pakete darin): `postgres:18.1`, `postgis/postgis:18-3.6`, `dpage/pgadmin4:9`, `maptiler/tileserver-gl`, `alpine:latest`, `curlimages/curl`, Node- und Python-Images, die eigenen Images `zskarte-server-zskarte` und `offlinekarte-offlinekarte-search`. Hier sind alte CVEs aus OS-Paketen zu erwarten. Ein Image-Scan steht aus.
+- Container-Images: erster Scan am 2026-12-19 mit Docker Scout, siehe Nachtrag „Container-Images“. `alpine:latest` und `curlimages/curl` (nur für Init-Schritte) sind nicht gescannt.
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
+
+## Nachtrag 2026-12-19 (2): Container-Images und Kachelserver
+
+Erster Scan der Images mit `docker scout` (Stand 2026-12-19, Zählung critical/high). Die npm- und pip-Abhängigkeiten im Lockfile sind darin enthalten; neu sind die Pakete der Basis-Images.
+
+| Image | C / H | Hauptursachen |
+|---|---|---|
+| `maptiler/tileserver-gl` (vorher ohne Tag, lokal vom 23.10., 5.7.0) | 55 / 1044 | Paket `linux` (Kernel-Header, nicht der laufende Kernel), Node 24.22.1, `cross-spawn`, `tar` 6, `undici` |
+| `maptiler/tileserver-gl:v5.8.0` (jetzt fest gesetzt) | 15 / 353 | `linux` 14 C / 309 H, `tar` 6.2.1 und 7.5.22 (im Image), `shadow` |
+| `postgres:18.7` | 6 / 45 | Go-Hilfsprogramm (`stdlib` 1.24.6, 4 C), `perl` (2 C), `openssl`, `krb5`, `glibc` |
+| `zskarte-server-zskarte` | 2 / 27 | `perl` (Debian, ohne Fix), `tar` 7.5.22 im npm des Node-Basis-Images (22 H, die App selbst nutzt `tar` 8.1.5), `sqlite3`, npm-Befunde `zod` und `react-router` aus Strapi |
+| `offlinekarte-offlinekarte-search` | 2 / 7 | `perl`, `krb5`, `sqlite3`, `setuptools` 70.3.0 aus dem Python-Basis-Image |
+| `zskarte-app-zskarte` (nginx) | 1 / 4 | `zlib` (C), `busybox`, `musl`, `libxslt` aus Alpine |
+| `dpage/pgadmin4:9` | 0 / 6 | Python-Basis-Image |
+
+Geändert: Der Kachelserver steht in `docker-compose.yml` jetzt auf `maptiler/tileserver-gl:v5.8.0`. Ohne Tag lud `up` nie ein neueres Image, der Stand blieb auf jedem Rechner beim ersten Download stehen. Geprüft: Stil, Raster- und Vektorkacheln, Schriften; eine gerenderte Kachel ist bytegleich mit 5.7.0; die App zeigt die „Self-Hosted Basiskarte“.
+
+Offen:
+- npm aus dem Laufzeit-Image des Servers entfernen (Start direkt mit `node`), das beseitigt die 22 hohen Befunde von `tar` 7.5.22.
+- Die übrigen Befunde der Basis-Images haben zum Teil noch keinen Fix. Sie gehen mit neuen Basis-Images weg (`./zskarte.sh update` baut neu, fremde Images brauchen einen neuen Tag).
 
 ## Nachtrag 2026-12-19: Strapi 5.67.0, vite 6 und Upgrade-Lauf (Version 7.1.2)
 

@@ -1,6 +1,6 @@
 # Security-Verbesserungen: Vorher/Nachher
 
-Stand: 2026-12-12 (Nachträge: Lockfile-Updates, Strapi 5.66.0, siehe unten). Frühere Nachträge: 2026-11-27 (Strapi 5.64.0 und Code-Audit). Frühere Stände: 2026-11-23 (Upgrade-Lauf). Befunde pip-audit ohne Duplikate (je Dienst, Paket und Advisory). Vergleich: Commit `6947bc4` (Stand vor den Audit-Arbeiten) gegen HEAD `5e1c97f` (Stand 2026-11-23).
+Stand: 2026-12-19 (Nachträge: Strapi 5.67.0 und vite 6, Lockfile-Updates, Strapi 5.66.0, siehe unten). Frühere Nachträge: 2026-11-27 (Strapi 5.64.0 und Code-Audit). Frühere Stände: 2026-11-23 (Upgrade-Lauf). Befunde pip-audit ohne Duplikate (je Dienst, Paket und Advisory). Vergleich: Commit `6947bc4` (Stand vor den Audit-Arbeiten) gegen HEAD `5e1c97f` (Stand 2026-11-23).
 
 ## Zusammenfassung
 
@@ -33,6 +33,18 @@ Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`
 - Container-Images (Basis- und Laufzeit-Images, OS-Pakete darin): `postgres:18.1`, `postgis/postgis:18-3.6`, `dpage/pgadmin4:9`, `maptiler/tileserver-gl`, `alpine:latest`, `curlimages/curl`, Node- und Python-Images, die eigenen Images `zskarte-server-zskarte` und `offlinekarte-offlinekarte-search`. Hier sind alte CVEs aus OS-Paketen zu erwarten. Ein Image-Scan steht aus.
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
+
+## Nachtrag 2026-12-19: Strapi 5.67.0, vite 6 und Upgrade-Lauf (Version 7.1.2)
+
+Vergleich: Lockfile vor dem Lauf (Strapi 5.66.0) gegen danach, beide mit `npm audit --package-lock-only` und der Advisory-Datenbank vom 2026-12-19. Advisory-Paare: 53 → 20 (critical 1 → 0, high 27 → 4, moderate 21 → 14, low 4 → 2). Betroffene Pakete: 46 → 43. Neue Advisories kamen nicht dazu.
+
+- **Strapi 5.67.0:** zieht `tar` 8.1.5 selbst. Damit sind 23 `tar`-Paare behoben (darunter Symlink-Ausbrüche und DoS beim Entpacken), dazu ein `minimatch`-Paar. Der eigene `tar`-Override ist nicht nötig.
+- **vite 6.4.6:** Der Override `"@strapi/strapi": { "vite": "^5.4.21" }` in `zskarte/package.json` ist entfernt, Strapi verlangt selbst vite 6.4.6. Behoben: 9 Paare, darunter GHSA-p4f5-76q4-ffq7 (critical, Remote Code Execution über einen im Netz erreichbaren vite-Entwicklungsserver). Der Bau des Admin-Panels brauchte eine Anpassung im Prism-Plugin (`packages/server/src/admin/vite.config.ts`): Es umhüllt nur noch die `prism-*.js`-Dateien selbst, nicht die Proxy-Module von vite 6 (`?commonjs-es-import`).
+- **Weiterhin offen (20 Paare in 13 Paketen):** `zod` (high, über `koa-body` und `koa-session`, auch in Strapi 5.67.0), `react-router` (high, Strapi braucht Version 6), `pdfjs-dist` (high, pdfme-Override), `http-proxy-middleware` (high, über `webpack-dev-server` im Strapi-Admin-Build), dazu moderate und low bei `@hono/node-server`, `css-what`, `glob`, `minimatch`, `semver`, `terser`, `uuid`, `esbuild` und `quill`.
+- **Such-Dienst:** fastapi 0.168.3, uvicorn 0.58.0, psycopg 3.3.10, psycopg-pool 3.3.4. `pip-audit` lief nicht.
+- **Datenbank:** postgres 18.1 → 18.7 (Minor-Update, gleiches Datenformat, bestehende Daten lokal übernommen).
+
+Prüfung: Lint, Produktionsbuild der App, Server-Build und 87 von 87 Unit-Tests. Lokales Deployment mit Docker neu gebaut: App, API, Strapi-Admin, Suche und Kacheln antworten. Der Strapi-Admin lädt die Anmeldeseite ohne Fehler in der Konsole, Prism ist geladen. Nicht geprüft: Inhalts-Manager des Admins nach dem Login.
 
 ## Nachtrag 2026-12-12 (2): Overrides für adm-zip und unzipper
 

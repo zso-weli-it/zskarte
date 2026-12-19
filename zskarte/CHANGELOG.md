@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.3
+- Sicherheit: Der Kachelserver ist jetzt fest auf Version 5.8.0 gesetzt und wird bei einem Update mitgeladen. Das neue Image enthält deutlich weniger bekannte Lücken.
+- Aktualisiert: `@fast-csv/format` 6 für den Export der Ortsnamen.
+
 ## 7.1.2
 - Seitenleiste: Das Logo der Organisation wird wieder angezeigt (der Pfad wurde von der falschen Adresse geladen).
 - Sicherheit: Strapi 5.67.0 und vite 6 für das Admin-Panel. Damit sind unter anderem eine kritische Lücke in vite und zahlreiche Lücken beim Entpacken von Archiven (`tar`) behoben.

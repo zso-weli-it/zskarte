@@ -1,4 +1,4 @@
-FROM node:26.15.0-bookworm-slim AS build-app
+FROM node:26.15.1-bookworm-slim AS build-app
 
 # Create app directory
 WORKDIR /app

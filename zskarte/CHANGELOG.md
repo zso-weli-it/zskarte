@@ -1,5 +1,10 @@
 # Changelog
 
+## 7.1.2
+- Seitenleiste: Das Logo der Organisation wird wieder angezeigt (der Pfad wurde von der falschen Adresse geladen).
+- Sicherheit: Strapi 5.67.0 und vite 6 für das Admin-Panel. Damit sind unter anderem eine kritische Lücke in vite und zahlreiche Lücken beim Entpacken von Archiven (`tar`) behoben.
+- Aktualisiert: Angular 22.3.4, Datenbank PostgreSQL 18.7, Node 26.15.1 und die Pakete des Such-Dienstes (fastapi, uvicorn, psycopg, psycopg-pool) sowie weitere Bibliotheken.
+
 ## 7.1.1
 - Sicherheit: Freigaben mit dem Typ "Lesen" können nichts mehr ändern. Karte, Journal und Archivieren sind für sie gesperrt. Die eigene Position senden sie weiterhin.
 - Sicherheit: Falsche lange Freigabe-Links sperren die Anmeldung mit Codes nicht mehr. Hinter Traefik zählt die Sperre pro Nutzer, nicht für alle zusammen.

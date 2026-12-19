@@ -24,7 +24,7 @@
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "adm-zip": "^0.6.1",
     "file-type": "^22.3.0",
-    "immer": "^11.2.14",
+    "immer": "^11.2.15",
     "lodash": "^4.17.21",
     "pg": "^8.16.3",
     "react": "^18.3.1",

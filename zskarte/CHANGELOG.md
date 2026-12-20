@@ -1,5 +1,9 @@
 # Changelog
 
+## 7.1.4
+- Sicherheit: Die App lässt keine eingeschleusten Inline-Scripts mehr zu und erlaubt den Standort nur sich selbst. Kamera, Mikrofon und Zahlungen sind gesperrt.
+- Sicherheit: Antworten der API werden nicht mehr im Browser- oder Proxy-Cache abgelegt. Such-Dienst und Kachelserver erzwingen hinter Traefik HTTPS.
+
 ## 7.1.3
 - Sicherheit: Der Kachelserver ist jetzt fest auf Version 5.8.0 gesetzt und wird bei einem Update mitgeladen. Das neue Image enthält deutlich weniger bekannte Lücken.
 - Aktualisiert: `@fast-csv/format` 6 für den Export der Ortsnamen.

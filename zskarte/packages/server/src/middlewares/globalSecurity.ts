@@ -23,6 +23,11 @@ export default (_config, { strapi }: { strapi: Core.Strapi }) => {
 
     const result = await next();
 
+    // API answers carry organization data: keep them out of browser and proxy caches unless an endpoint chose otherwise
+    if (!ctx.response.get('Cache-Control')) {
+      ctx.set('Cache-Control', 'no-store');
+    }
+
     //verify the accessControl middleware is executed
     if (!ctx.state.accessControlExecuted) {
       //the accessControl middleware is not executed

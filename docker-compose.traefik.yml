@@ -16,6 +16,10 @@ services:
       - traefik.http.routers.zsk-search.entrypoints=${ZSK_TRAEFIK_ENTRYPOINT}
       - traefik.http.routers.zsk-search.tls.certresolver=${ZSK_TRAEFIK_CERTRESOLVER}
       - traefik.http.services.zsk-search.loadbalancer.server.port=8000
+      # app and API set these headers themselves, uvicorn and the tile server do not
+      - traefik.http.routers.zsk-search.middlewares=zsk-search-headers
+      - traefik.http.middlewares.zsk-search-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.zsk-search-headers.headers.contentTypeNosniff=true
 
   offlinekarte-tileserver:
     networks: [default, proxy]
@@ -27,3 +31,7 @@ services:
       - traefik.http.routers.zsk-tiles.entrypoints=${ZSK_TRAEFIK_ENTRYPOINT}
       - traefik.http.routers.zsk-tiles.tls.certresolver=${ZSK_TRAEFIK_CERTRESOLVER}
       - traefik.http.services.zsk-tiles.loadbalancer.server.port=8080
+      # app and API set these headers themselves, uvicorn and the tile server do not
+      - traefik.http.routers.zsk-tiles.middlewares=zsk-tiles-headers
+      - traefik.http.middlewares.zsk-tiles-headers.headers.stsSeconds=31536000
+      - traefik.http.middlewares.zsk-tiles-headers.headers.contentTypeNosniff=true

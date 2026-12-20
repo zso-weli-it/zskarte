@@ -43,13 +43,15 @@ server {
     server_tokens off;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "geolocation=(self), camera=(), microphone=(), payment=(), usb=()" always;
     # shortcut: no-cache also applies to hashed bundles, so they are revalidated on every load; add immutable caching for hashed assets if load time matters
     add_header Cache-Control "no-cache" always;
     # shortcut: max-age only, no includeSubDomains or preload; add them once every subdomain is served over HTTPS
     add_header Strict-Transport-Security "max-age=31536000" always;
     # shortcut: https:/http: wildcards because API, tile and search hosts are set per deployment; pin them to the real origins when known
     # frame-ancestors does not fall back to default-src, so it is set explicitly
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self' data:; connect-src 'self' http: https: ws: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
+    # script-src without 'unsafe-inline': angular.json turns off inlineCritical, which needed an inline script
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:; font-src 'self' data:; connect-src 'self' http: https: ws: wss:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'" always;
 
     root   /usr/share/nginx/html;
     index index.html;

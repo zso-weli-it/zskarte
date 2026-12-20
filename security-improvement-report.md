@@ -34,6 +34,22 @@ Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
 
+## Nachtrag 2026-12-20: Live-Scan (nmap, nuclei, ZAP) und Korrekturen
+
+Gescannt wurde der Produktivserver (App, API, Such-Dienst) mit nmap, nuclei und einem angemeldeten ZAP-Scan. Ergebnis: keine Lücke der Stufe High, keine Injection. Offen sind nur die Ports 80 und 443; die blanke IP liefert 404 mit dem Standard-Zertifikat von Traefik.
+
+Behoben:
+- App: `script-src` ohne `'unsafe-inline'`. Das einzige Inline-Script kam vom Nachladen des Critical-CSS (`inlineCritical`), das in `angular.json` jetzt abgeschaltet ist. Neu ist der Header `Permissions-Policy` (Standort nur für die App selbst, Kamera, Mikrofon, Zahlung und USB gesperrt).
+- Such-Dienst und Kachelserver: Traefik setzt `Strict-Transport-Security` und `X-Content-Type-Options`, die beide Dienste nicht selbst senden.
+- API: Antworten unter `/api` tragen `Cache-Control: no-store`, damit Daten der Organisation nicht im Browser- oder Proxy-Cache liegen bleiben. Snapshots bleiben einen Tag cachebar, aber nur im Browser (`private`).
+
+Bewusst offen:
+- `style-src 'unsafe-inline'`: Angular, OpenLayers und das Strapi-Admin-Panel setzen Styles inline.
+- Wildcards (`http:`, `https:`, `ws:`) in `connect-src` und `img-src`: Kachel-, WMS- und API-Hosts sind je Installation verschieden.
+- `script-src 'unsafe-inline'` auf `/admin` der API: kommt von Strapi, nur für Administratoren.
+- `http://` antwortet mit 404 statt mit einer Umleitung auf HTTPS. Das liegt am vorgeschalteten Traefik (`zso_apps_proxy`), nicht an zskarte.
+- Rechteprüfung zwischen Organisationen, Lese-Links und Gästen: Kein Scanner deckt sie ab, sie bräuchte eigene Tests.
+
 ## Nachtrag 2026-12-19 (2): Container-Images und Kachelserver
 
 Erster Scan der Images mit `docker scout` (Stand 2026-12-19, Zählung critical/high). Die npm- und pip-Abhängigkeiten im Lockfile sind darin enthalten; neu sind die Pakete der Basis-Images.

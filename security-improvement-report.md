@@ -34,9 +34,15 @@ Der Report deckt nur die Abhängigkeiten ab, die in den Lockfiles stehen: npm (`
 - nginx und Betriebssystem des Hosts.
 - Befunde im eigenen Code haben keine CVE-IDs. Die offenen Punkte stehen unten unter „Offene Punkte aus dem Code“ (A1–A11 aus `TODO.md`).
 
+## Nachtrag 2026-12-22: Upgrade-Lauf (Version 7.1.5)
+
+`npm audit` meldet weiterhin 20 Paare, `pip-audit` keine Befunde.
+- Neu: `koa` GHSA-hmmp-q352-cg4j (low, bis 3.3.0), ein gefälschter Host-Header kann erzeugte URLs verfälschen. Strapi 5.67.0 verlangt fest `koa` 2.16.4, Lösung über ein Strapi-Update oder einen Fix für koa 2.
+- Weggefallen: `glob` GHSA-c6wh-w8c3-cv3g (moderate).
+
 ## Nachtrag 2026-12-20: Live-Scan (nmap, nuclei, ZAP) und Korrekturen
 
-Gescannt wurde der Produktivserver (App, API, Such-Dienst) mit nmap, nuclei und einem angemeldeten ZAP-Scan. Ergebnis: keine Lücke der Stufe High, keine Injection. Offen sind nur die Ports 80 und 443; die blanke IP liefert 404 mit dem Standard-Zertifikat von Traefik.
+Gescannt wurde der Produktivserver (App, API, Such-Dienst) mit nmap, nuclei und einem angemeldeten ZAP-Scan. Ergebnis: keine Lücke der Stufe High und keine Injection in den gescannten lesenden API-Endpunkten. Einschränkung (nachgetragen am 2026-12-22): Beim Such-Dienst fehlte im ZAP-Plan `type=locations`, die Suchanfragen erreichten die Datenbank deshalb nicht. Die SQL-Abfragen der Suche sind damit nicht durch den Scan geprüft. Offen sind nur die Ports 80 und 443; die blanke IP liefert 404 mit dem Standard-Zertifikat von Traefik.
 
 Behoben:
 - App: `script-src` ohne `'unsafe-inline'`. Das einzige Inline-Script kam vom Nachladen des Critical-CSS (`inlineCritical`), das in `angular.json` jetzt abgeschaltet ist. Neu ist der Header `Permissions-Policy` (Standort nur für die App selbst, Kamera, Mikrofon, Zahlung und USB gesperrt).

@@ -21,6 +21,7 @@ Stand: 2026-11-23. Erledigte Punkte stehen nicht mehr hier, Details stehen in de
 ### Upgrades (zu aktualisieren)
 - [ ] `@pdfme/converter` bleibt per `overrides` auf 6.0.6. Ohne den Override zieht 6.2.x das Node-only-Paket `clawpdf` in den Browser-Build. Prüfen, ob eine neuere 6.x-Version ohne `clawpdf` erscheint, dann Override entfernen.
 - [ ] `shpjs` (Server) von 5.0.2 auf 6.x aktualisieren. Der CommonJS-Einstieg von 6.x (`require` → `dist/shp.js`) ist ein Browser-Bundle (`self` fehlt), `strapi build` bricht ab. Neu geprüft am 2026-12-19 mit 6.2.0: unverändert. Der ESM-Einstieg (`import` → `lib/index.js`) läuft in Node, der Server kompiliert aber nach CommonJS. Lösung: ESM-Umbau des Servers oder ein Release mit Node-tauglichem CommonJS-Einstieg.
+- [ ] PostGIS 3.6 auf 3.7 (`postgis/postgis:18-3.7`) in `searchserv/` und `searchserv-db-init/`. Bei einer bestehenden Datenbank muss danach vermutlich auch die Erweiterung aktualisiert werden. Getrennt testen, mit Backup oder neu geladenen Daten.
 - [ ] TypeScript 7 (aktuell 6.0.3). Angular 22 verlangt TypeScript `>=6.0 <6.1`, und TypeScript 7 bietet die klassische Compiler-API nicht mehr. Erst mit einer Angular-Version, die TypeScript 7 unterstützt.
 - [ ] Biome 2 aufräumen: CSS- und HTML-Lint sind aus, drei Regeln sind aus (`useIterableCallbackReturn`, `noNonNullAssertedOptionalChain`, `noInvalidUseBeforeDeclaration`). Die Regeln prüfen und wieder einschalten, wo sie passen. Der Lint der Templates (`a11y`) ist ungeprüft.
 - [ ] Server-Tsconfig: TypeScript 6 meldet Deprecations (`baseUrl`, `moduleResolution: node10`) aus der Strapi-Basiskonfiguration. Vor TypeScript 7 beheben.
@@ -28,6 +29,7 @@ Stand: 2026-11-23. Erledigte Punkte stehen nicht mehr hier, Details stehen in de
 ## Audit 2026-11-27 (offen)
 - [ ] Shapefile-Laden (`zskarte/packages/server/src/state/shp-loader.ts`): Eine Datei ohne ZIP wird zweimal vollständig geladen, einmal zum Prüfen der Kennung und einmal von `shpjs`. Die Abkürzung braucht eine andere `shpjs`-Schnittstelle, weil ein einzelnes `.shp` seine `.dbf`-Nachbardatei über die URL findet. Die Quellen-ZIPs sind der Standard, die entpackten `.shp` des Servers laufen aber über denselben Pfad, deshalb blieb der Zweig bestehen.
 
+- [ ] `koa` 2.16.4 (Advisory GHSA-hmmp-q352-cg4j, low): von Strapi 5.67.0 fest verlangt. Lösung über ein Strapi-Update oder einen Fix für koa 2.
 - [ ] `zod` 3.25.76 (Advisory GHSA-mrhx-c7xc-m3w5, high): kommt über `koa-body` und `koa-session` aus dem Strapi-Core. Auch Strapi 5.67.0 (seit 2026-12-19) zieht noch `koa-body` 6.0.1 und `koa-session` 7.0.2 mit `zod` 3.25.76. Lösung nur über ein späteres Strapi-Update.
 - [ ] `zskarte/packages/app/src/environments/environment.prod.ts` ist veraltet (ohne `codeLoginEnabled` und `workLocalEnabled`). `npm run build:app` lokal bricht deshalb ab. Der Docker-Build erzeugt die Datei vorher selbst. Lösung: die Datei per `node packages/app/scripts/write-environment.js` neu erzeugen und einchecken, oder den lokalen Build-Schritt anpassen.
 

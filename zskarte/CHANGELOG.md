@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.1.6
+- Aktualisiert: Such-Datenbank mit PostGIS 3.7 und PostgreSQL 18.7. Beim ersten Start nach dem Update wird sie neu geladen, die Ortssuche steht dann etwa eine Minute nicht zur Verfügung.
+
 ## 7.1.5
 - Aktualisiert: Pakete des Such-Dienstes (fastapi, starlette) und des Datenladers (psycopg) sowie kleinere Bibliotheken.
 

@@ -1,6 +1,6 @@
 {
   "name": "@zskarte/app",
-  "version": "7.1.5",
+  "version": "7.1.6",
   "engines": {
     "node": ">=20"
   },

@@ -69,6 +69,14 @@ record_build() {
     echo "$(git rev-parse HEAD) $(build_env_hash)" > "$BUILD_STATE"
 }
 
+# -V if the search database runs on another image than configured: it is then loaded from the dump again instead of
+# keeping the old PostGIS version. Not always, because -V recreates the containers on every start.
+renew_search_db_arg() {
+    local running_image
+    running_image="$(docker inspect -f '{{.Config.Image}}' offlinekarte-search-db 2>/dev/null)" || return 0
+    docker compose $ROOT_FILES config --images | grep -qxF "$running_image" || echo "-V"
+}
+
 if [ "$CMD" = "init" ]; then
     echo "Running INIT workflow..."
 
@@ -102,7 +110,7 @@ elif [ "$CMD" = "start" ]; then
     [ -f zskarte/packages/server/.env ] || cp zskarte/packages/server/.env.example zskarte/packages/server/.env
     docker compose $ZSK_FILES up -d $BUILD_ARG
     for e in search search-db; do [ -f searchserv/$e.env ] || cp searchserv/$e.env.example searchserv/$e.env; done
-    docker compose $ROOT_FILES up -d $BUILD_ARG
+    docker compose $ROOT_FILES up -d $(renew_search_db_arg) $BUILD_ARG
 
     if [ -n "$BUILD_ARG" ]; then
         record_build

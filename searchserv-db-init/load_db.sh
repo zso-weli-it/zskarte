@@ -27,5 +27,6 @@ load_csv namen ./names_clean.csv OBJEKTART NAME E N
 echo "post processing"
 sudo -u postgres ./venv/bin/python3 post_process_db.py
 echo "dumping to file"
-sudo -u postgres pg_dump postgres | sed '/^\\restrict/d;/^\\unrestrict/d' > db.sql
+# only our own data and postgis: other extensions of the image can be missing in its next version
+sudo -u postgres pg_dump -n import -e postgis postgres | sed '/^\\restrict/d;/^\\unrestrict/d' > db.sql
 printf '\nVACUUM FULL ANALYZE;\n' >> db.sql

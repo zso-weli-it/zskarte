@@ -1,5 +1,8 @@
 # Changelog
 
+## 7.1.5
+- Aktualisiert: Pakete des Such-Dienstes (fastapi, starlette) und des Datenladers (psycopg) sowie kleinere Bibliotheken.
+
 ## 7.1.4
 - Sicherheit: Die App lässt keine eingeschleusten Inline-Scripts mehr zu und erlaubt den Standort nur sich selbst. Kamera, Mikrofon und Zahlungen sind gesperrt.
 - Sicherheit: Antworten der API werden nicht mehr im Browser- oder Proxy-Cache abgelegt. Such-Dienst und Kachelserver erzwingen hinter Traefik HTTPS.
